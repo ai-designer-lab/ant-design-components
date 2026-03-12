@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandalore — Ant Design Component Registry</title>
+  <link rel="stylesheet" href="https://unpkg.com/antd@5/dist/reset.css" />
+  <style>
+    /* ── Design system tokens (light) ─────────────────── */
+    :root {
+      --background:           oklch(1 0 0);
+      --foreground:           oklch(0.1450 0 0);
+      --card:                 oklch(1 0 0);
+      --card-foreground:      oklch(0.1450 0 0);
+      --popover:              oklch(1 0 0);
+      --popover-foreground:   oklch(0.1450 0 0);
+      --primary:              oklch(0.2050 0 0);
+      --primary-foreground:   oklch(0.9850 0 0);
+      --secondary:            oklch(0.9700 0 0);
+      --secondary-foreground: oklch(0.2050 0 0);
+      --muted:                oklch(0.9700 0 0);
+      --muted-foreground:     oklch(0.5560 0 0);
+      --accent:               oklch(0.9700 0 0);
+      --accent-foreground:    oklch(0.2050 0 0);
+      --destructive:          oklch(0.5770 0.2450 27.325);
+      --destructive-foreground: oklch(1 0 0);
+      --border:               oklch(0.9220 0 0);
+      --input:                oklch(0.9220 0 0);
+      --ring:                 oklch(0.7080 0 0);
+      --chart-1:              oklch(0.8100 0.1000 252);
+      --chart-2:              oklch(0.6200 0.1900 260);
+      --chart-3:              oklch(0.5500 0.2200 263);
+      --chart-4:              oklch(0.4900 0.2200 264);
+      --chart-5:              oklch(0.4200 0.1800 266);
+      --sidebar:              oklch(0.9850 0 0);
+      --sidebar-border:       oklch(0.9220 0 0);
+      --radius:               0.625rem;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                   'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+                   "Liberation Mono", "Courier New", monospace;
+      --shadow-card: 0 1px 3px 0 hsl(0 0% 0% / .06), 0 1px 2px -1px hsl(0 0% 0% / .06);
+      --shadow-card-hover: 0 4px 12px 0 hsl(0 0% 0% / .10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Top bar ─────────────────────────────────────── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+      height: 52px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 20px;
+    }
+
+    .topbar-logo {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 15px; color: var(--foreground);
+      text-decoration: none; flex-shrink: 0;
+    }
+
+    .topbar-logo-icon {
+      width: 26px; height: 26px;
+      background: var(--foreground);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--primary-foreground);
+      font-size: 13px; font-weight: 800;
+    }
+
+    .topbar-version {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted-foreground);
+      background: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .topbar-nav {
+      margin-left: auto;
+      display: flex; gap: 4px; align-items: center;
+    }
+
+    .topbar-nav-item {
+      font-size: 13px; font-weight: 500;
+      color: var(--muted-foreground);
+      padding: 5px 12px; border-radius: var(--radius);
+      cursor: pointer; border: none; background: transparent;
+      transition: all .14s;
+      display: flex; align-items: center; gap: 6px;
+      text-decoration: none;
+    }
+
+    .topbar-nav-item:hover { background: var(--muted); color: var(--foreground); }
+    .topbar-nav-item.active { background: var(--muted); color: var(--foreground); }
+
+    .topbar-nav-badge {
+      font-size: 9px; font-weight: 600;
+      background: var(--chart-3); color: white;
+      padding: 1px 5px; border-radius: 999px;
+      letter-spacing: .04em;
+    }
+
+    /* ── Layout shell ────────────────────────────────── */
+    .shell {
+      display: flex;
+      padding-top: 52px;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────── */
+    .sidebar {
+      width: 200px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--sidebar-border);
+      position: fixed;
+      top: 52px; bottom: 0; left: 0;
+      overflow-y: auto;
+      padding: 20px 0 40px;
+    }
+
+    .sidebar-section {
+      padding: 0 16px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-heading {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted-foreground);
+      padding: 8px 8px 6px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      padding: 5px 8px;
+      border-radius: calc(var(--radius) - 2px);
+      cursor: pointer;
+      transition: all .12s;
+      border: none; background: transparent; width: 100%; text-align: left;
+    }
+
+    .sidebar-item:hover { background: var(--muted); color: var(--foreground); }
+    .sidebar-item.active { background: var(--muted); color: var(--foreground); font-weight: 500; }
+
+    .sidebar-item-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted-foreground);
+      background: var(--border);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 16px;
+    }
+
+    /* ── Main content ────────────────────────────────── */
+    .main {
+      margin-left: 200px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ── Hero ────────────────────────────────────────── */
+    .hero {
+      padding: 52px 40px 40px;
+      text-align: center;
+      background: linear-gradient(180deg, oklch(0.97 0.008 252) 0%, var(--background) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 3.5vw, 42px);
+      font-weight: 700;
+      color: var(--foreground);
+      letter-spacing: -.025em;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      max-width: 480px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+    }
+
+    .hero-stats {
+      display: flex; gap: 0;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: inline-flex;
+      background: var(--card);
+    }
+
+    .hero-stat {
+      padding: 10px 22px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .hero-stat:last-child { border-right: none; }
+
+    .hero-stat-val {
+      font-size: 18px; font-weight: 700;
+      color: var(--foreground);
+      font-family: var(--font-mono);
+      display: block; line-height: 1;
+      margin-bottom: 3px;
+    }
+
+    .hero-stat-lbl {
+      font-size: 10px;
+      color: var(--muted-foreground);
+      text-transform: uppercase; letter-spacing: .1em;
+    }
+
+    /* ── Filter bar ──────────────────────────────────── */
+    .filter-bar {
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+      background: var(--card);
+      position: sticky; top: 52px; z-index: 100;
+    }
+
+    .f-btn {
+      font-size: 12px; font-weight: 500;
+      color: var(--muted-foreground);
+      padding: 5px 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .14s;
+    }
+
+    .f-btn:hover { border-color: var(--ring); color: var(--foreground); }
+    .f-btn.active {
+      background: var(--foreground);
+      border-color: var(--foreground);
+      color: var(--primary-foreground);
+    }
+
+    .f-cnt { font-size: 10px; opacity: .6; margin-left: 2px; }
+
+    .search-wrap { margin-left: auto; position: relative; }
+
+    .search-icon {
+      position: absolute; left: 10px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted-foreground); font-size: 13px; pointer-events: none;
+    }
+
+    .search-inp {
+      background: var(--muted);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 6px 12px 6px 30px;
+      border-radius: 999px;
+      width: 200px; outline: none;
+      transition: border-color .14s, background .14s;
+    }
+
+    .search-inp:focus { border-color: var(--ring); background: var(--card); }
+    .search-inp::placeholder { color: var(--muted-foreground); }
+
+    /* ── Component grid ──────────────────────────────── */
+    .grid-area {
+      padding: 28px 32px 60px;
+    }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    /* ── Component card ──────────────────────────────── */
+    .comp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: box-shadow .2s, border-color .2s, transform .2s;
+      animation: fadeUp .35s ease backwards;
+      display: flex; flex-direction: column;
+      cursor: default;
+    }
+
+    .comp-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--ring);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      padding: 16px 16px 12px;
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 8px;
+    }
+
+    .card-name {
+      font-size: 15px; font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .card-arrow {
+      width: 28px; height: 28px; flex-shrink: 0;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted-foreground); font-size: 13px;
+      transition: all .14s;
+    }
+
+    .comp-card:hover .card-arrow {
+      background: var(--foreground);
+      border-color: var(--foreground);
+      color: var(--primary-foreground);
+    }
+
+    /* preview pane */
+    .card-preview {
+      flex: 1;
+      min-height: 140px;
+      background: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-preview > * { max-width: 100%; }
+
+    /* footer */
+    .card-foot {
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-renders {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .card-cat {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    /* import-only card */
+    .comp-card.import-only { opacity: .7; }
+    .import-badge {
+      font-size: 9px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted-foreground);
+      background: var(--muted); border: 1px solid var(--border);
+      padding: 2px 7px; border-radius: 999px;
+    }
+
+    /* category pill colours */
+    .cat-layout   { color: oklch(0.45 0.15 252); background: oklch(0.95 0.03 252); border-color: oklch(0.88 0.06 252); }
+    .cat-form     { color: oklch(0.45 0.15 290); background: oklch(0.95 0.03 290); border-color: oklch(0.88 0.06 290); }
+    .cat-display  { color: oklch(0.45 0.15 160); background: oklch(0.95 0.03 160); border-color: oklch(0.88 0.06 160); }
+    .cat-feedback { color: oklch(0.50 0.15  60); background: oklch(0.97 0.03  60); border-color: oklch(0.90 0.06  60); }
+    .cat-nav      { color: oklch(0.50 0.15  20); background: oklch(0.97 0.03  20); border-color: oklch(0.90 0.06  20); }
+    .cat-button   { color: oklch(0.45 0.15  30); background: oklch(0.96 0.03  30); border-color: oklch(0.89 0.06  30); }
+
+    /* no results */
+    .no-res {
+      grid-column: 1/-1; padding: 80px 20px;
+      text-align: center; font-size: 13px; color: var(--muted-foreground);
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* antd override in light preview */
+    .card-preview .ant-menu-horizontal { border-bottom: none !important; background: transparent !important; }
+  </style>
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/dayjs/dayjs.min.js"></script>
+  <script src="https://unpkg.com/antd@5/dist/antd.min.js"></script>
+
+  <script type="text/babel">
+    const {
+      ConfigProvider, theme: antdTheme, Button, Flex,
+      Typography, Input, Select, Form, Radio, Checkbox,
+      Switch, InputNumber, Upload, Slider, ColorPicker,
+      DatePicker, TimePicker, Segmented, Calendar,
+      Card, Divider, Table, Image, List, Tag, Empty,
+      Skeleton, Avatar, Progress, Collapse, Result, Carousel,
+      Tooltip, Spin, Modal, Popover, Alert, Popconfirm,
+      Menu, Tabs, Dropdown, Steps, Pagination, Drawer,
+      Space, Row, Col, Badge, Statistic,
+    } = antd;
+
+    const { Title, Text } = Typography;
+
+    /* ── Data ─────────────────────────────────────────── */
+    const COMPONENTS = [
+      { rank:  1, name: 'Flex',        renders: 2528, category: 'Layout'     },
+      { rank:  2, name: 'Typography',  renders:  629, category: 'Display'    },
+      { rank:  3, name: 'Input',       renders:  233, category: 'Form'       },
+      { rank:  4, name: 'Select',      renders:  202, category: 'Form'       },
+      { rank:  5, name: 'Form',        renders:  191, category: 'Form'       },
+      { rank:  6, name: 'Button',      renders:  181, category: 'Button'     },
+      { rank:  7, name: 'Col',         renders:  157, category: 'Layout'     },
+      { rank:  8, name: 'Tooltip',     renders:  127, category: 'Feedback'   },
+      { rank:  9, name: 'Card',        renders:  114, category: 'Display'    },
+      { rank: 10, name: 'Space',       renders:   94, category: 'Layout'     },
+      { rank: 11, name: 'Radio',       renders:   93, category: 'Form'       },
+      { rank: 12, name: 'Divider',     renders:   93, category: 'Display'    },
+      { rank: 13, name: 'Row',         renders:   73, category: 'Layout'     },
+      { rank: 14, name: 'Checkbox',    renders:   71, category: 'Form'       },
+      { rank: 15, name: 'Table',       renders:   61, category: 'Display'    },
+      { rank: 16, name: 'Spin',        renders:   61, category: 'Feedback'   },
+      { rank: 17, name: 'Image',       renders:   56, category: 'Display'    },
+      { rank: 18, name: 'Menu',        renders:   52, category: 'Navigation' },
+      { rank: 19, name: 'Switch',      renders:   49, category: 'Form'       },
+      { rank: 20, name: 'Modal',       renders:   46, category: 'Feedback'   },
+      { rank: 21, name: 'Popover',     renders:   45, category: 'Feedback'   },
+      { rank: 22, name: 'Tabs',        renders:   43, category: 'Navigation' },
+      { rank: 23, name: 'Dropdown',    renders:   37, category: 'Navigation' },
+      { rank: 24, name: 'List',        renders:   32, category: 'Display'    },
+      { rank: 25, name: 'Tag',         renders:   30, category: 'Display'    },
+      { rank: 26, name: 'Alert',       renders:   26, category: 'Feedback'   },
+      { rank: 27, name: 'Empty',       renders:   25, category: 'Display'    },
+      { rank: 28, name: 'InputNumber', renders:   23, category: 'Form'       },
+      { rank: 29, name: 'Progress',    renders:   21, category: 'Display'    },
+      { rank: 30, name: 'Upload',      renders:   20, category: 'Form'       },
+      { rank: 31, name: 'Skeleton',    renders:   20, category: 'Display'    },
+      { rank: 32, name: 'Avatar',      renders:   18, category: 'Display'    },
+      { rank: 33, name: 'Steps',       renders:   14, category: 'Navigation' },
+      { rank: 34, name: 'Slider',      renders:   13, category: 'Form'       },
+      { rank: 35, name: 'ColorPicker', renders:   10, category: 'Form'       },
+      { rank: 36, name: 'DatePicker',  renders:    7, category: 'Form'       },
+      { rank: 37, name: 'Segmented',   renders:    7, category: 'Form'       },
+      { rank: 38, name: 'TimePicker',  renders:    5, category: 'Form'       },
+      { rank: 39, name: 'Popconfirm',  renders:    6, category: 'Feedback'   },
+      { rank: 40, name: 'Collapse',    renders:    4, category: 'Display'    },
+      { rank: 41, name: 'Result',      renders:    4, category: 'Feedback'   },
+      { rank: 42, name: 'Pagination',  renders:    1, category: 'Navigation' },
+      { rank: 43, name: 'Carousel',    renders:    1, category: 'Display'    },
+      { rank: 44, name: 'Calendar',    renders:    1, category: 'Form'       },
+      { rank: 45, name: 'Drawer',      renders:    2, category: 'Navigation' },
+      { rank: 46, name: 'Badge',       renders:    0, category: 'Display',  importOnly: true },
+      { rank: 47, name: 'Statistic',   renders:    0, category: 'Display',  importOnly: true },
+    ];
+
+    const ALL_CATS = ['All','Layout','Form','Display','Feedback','Navigation','Button'];
+
+    const CAT_CLASS = {
+      Layout:'cat-layout', Form:'cat-form', Display:'cat-display',
+      Feedback:'cat-feedback', Navigation:'cat-nav', Button:'cat-button',
+    };
+
+    /* ── Demos ────────────────────────────────────────── */
+    function Demo({ name }) {
+      const [modalOpen,  setModalOpen]  = React.useState(false);
+      const [drawerOpen, setDrawerOpen] = React.useState(false);
+
+      const map = {
+        Flex: (
+          <Flex gap={8} wrap="wrap">
+            {['Block A','Block B','Block C'].map(b => (
+              <div key={b} style={{ padding:'6px 14px', background:'white',
+                border:'1px solid #e5e7eb', borderRadius:6,
+                fontSize:12, color:'#374151', boxShadow:'0 1px 2px rgba(0,0,0,.05)' }}>
+                {b}
+              </div>
+            ))}
+          </Flex>
+        ),
+
+        Typography: (
+          <div style={{ textAlign:'left', width:'100%' }}>
+            <Title level={5} style={{ margin:'0 0 4px' }}>Heading Level 5</Title>
+            <Text type="secondary" style={{ fontSize:12 }}>Secondary / muted text</Text><br/>
+            <Text code style={{ fontSize:11 }}>inline code</Text>{'  '}
+            <Text mark style={{ fontSize:11 }}>highlighted</Text>{'  '}
+            <Text strong style={{ fontSize:11 }}>bold</Text>
+          </div>
+        ),
+
+        Input: (
+          <Flex vertical gap={8} style={{ width:'100%' }}>
+            <Input placeholder="Default input" size="small" />
+            <Input.Search placeholder="Search…" size="small" />
+            <Input.Password placeholder="Password" size="small" />
+          </Flex>
+        ),
+
+        Select: (
+          <Select defaultValue="alpha" size="small" style={{ width:'100%' }}
+            options={[
+              { value:'alpha', label:'Alpha' }, { value:'beta', label:'Beta' },
+              { value:'gamma', label:'Gamma' },
+            ]} />
+        ),
+
+        Form: (
+          <Form size="small" layout="vertical" style={{ width:'100%' }}>
+            <Form.Item label="Email" style={{ marginBottom:8 }}>
+              <Input placeholder="name@example.com" />
+            </Form.Item>
+            <Form.Item style={{ marginBottom:0 }}>
+              <Button type="primary" size="small">Submit</Button>
+            </Form.Item>
+          </Form>
+        ),
+
+        Button: (
+          <Flex gap={6} wrap="wrap" justify="center">
+            <Button type="primary"  size="small">Primary</Button>
+            <Button                 size="small">Default</Button>
+            <Button type="dashed"   size="small">Dashed</Button>
+            <Button type="text"     size="small">Text</Button>
+            <Button danger          size="small">Danger</Button>
+          </Flex>
+        ),
+
+        Col: (
+          <Row gutter={6} style={{ width:'100%' }}>
+            {[8,8,8].map((s,i) => (
+              <Col span={s} key={i}>
+                <div style={{ background:'#eff6ff', border:'1px solid #bfdbfe',
+                  borderRadius:4, padding:'7px 0', textAlign:'center',
+                  fontSize:10, color:'#3b82f6' }}>col-8</div>
+              </Col>
+            ))}
+          </Row>
+        ),
+
+        Tooltip: (
+          <Flex gap={10} justify="center" style={{ paddingTop:8 }}>
+            <Tooltip title="Top tooltip" placement="top"><Button size="small">Hover ↑</Button></Tooltip>
+            <Tooltip title="Bottom" placement="bottom"><Button size="small">Hover ↓</Button></Tooltip>
+            <Tooltip title="Right side" placement="right"><Button size="small">→</Button></Tooltip>
+          </Flex>
+        ),
+
+        Card: (
+          <Card size="small" title="Card Title" extra={<a href="#">More</a>} style={{ width:'100%' }}>
+            <Text style={{ fontSize:12 }}>Card content goes here.</Text>
+          </Card>
+        ),
+
+        Space: (
+          <Flex vertical gap={8} align="center">
+            <Space><Button size="small">A</Button><Button size="small">B</Button><Button size="small">C</Button></Space>
+            <Space direction="vertical" size="small">
+              <Tag color="blue">Horizontal</Tag><Tag color="purple">Vertical</Tag>
+            </Space>
+          </Flex>
+        ),
+
+        Radio: (
+          <Flex vertical gap={8} align="center">
+            <Radio.Group defaultValue="a" size="small">
+              <Radio.Button value="a">Day</Radio.Button>
+              <Radio.Button value="b">Week</Radio.Button>
+              <Radio.Button value="c">Month</Radio.Button>
+            </Radio.Group>
+            <Radio.Group defaultValue="x">
+              <Radio value="x">Option X</Radio>
+              <Radio value="y">Option Y</Radio>
+            </Radio.Group>
+          </Flex>
+        ),
+
+        Divider: (
+          <div style={{ width:'100%' }}>
+            <Text style={{ fontSize:12 }}>Section above</Text>
+            <Divider style={{ margin:'8px 0' }}>Label</Divider>
+            <Text style={{ fontSize:12 }}>Section below</Text>
+            <Divider dashed style={{ margin:'8px 0' }} />
+            <Text style={{ fontSize:12 }}>Dashed variant</Text>
+          </div>
+        ),
+
+        Row: (
+          <Row gutter={[6,6]} style={{ width:'100%' }}>
+            {[12,12,8,8,8].map((s,i) => (
+              <Col span={s} key={i}>
+                <div style={{ background:'#eff6ff', border:'1px solid #bfdbfe',
+                  borderRadius:4, padding:'6px 0', textAlign:'center',
+                  fontSize:10, color:'#60a5fa' }}>{s}</div>
+              </Col>
+            ))}
+          </Row>
+        ),
+
+        Checkbox: (
+          <Flex vertical gap={8}>
+            <Checkbox.Group options={['Design','Engineering','Product']} defaultValue={['Design','Engineering']} />
+            <Checkbox indeterminate>Indeterminate</Checkbox>
+          </Flex>
+        ),
+
+        Table: (
+          <Table size="small" pagination={false} style={{ width:'100%' }}
+            columns={[
+              { title:'Component', dataIndex:'name', key:'n', width:110 },
+              { title:'Renders',   dataIndex:'val',  key:'v',
+                render: v => <Text style={{ fontSize:11, fontFamily:'monospace' }}>{v}</Text> },
+            ]}
+            dataSource={[
+              { key:1, name:'Flex',  val:2528 },
+              { key:2, name:'Input', val:233  },
+              { key:3, name:'Card',  val:114  },
+            ]}
+          />
+        ),
+
+        Spin: (
+          <Flex gap={24} align="center" justify="center">
+            <Spin size="small" /><Spin /><Spin size="large" />
+          </Flex>
+        ),
+
+        Image: (
+          <Flex gap={8}>
+            <Image width={64} height={64} src="https://picsum.photos/seed/a1/64/64" style={{ borderRadius:6 }} />
+            <Image width={64} height={64} src="https://picsum.photos/seed/a2/64/64" style={{ borderRadius:6 }} />
+            <Image width={64} height={64} src="https://picsum.photos/seed/a3/64/64" style={{ borderRadius:6 }} />
+          </Flex>
+        ),
+
+        Menu: (
+          <Menu mode="horizontal" defaultSelectedKeys={['home']}
+            style={{ background:'transparent', border:'none', width:'100%', fontSize:12 }}
+            items={[
+              { key:'home', label:'Home' }, { key:'products', label:'Products' },
+              { key:'docs', label:'Docs' }, { key:'about', label:'About' },
+            ]} />
+        ),
+
+        Switch: (
+          <Flex gap={14} align="center" wrap="wrap" justify="center">
+            <Switch defaultChecked size="small" />
+            <Switch size="small" />
+            <Switch defaultChecked checkedChildren="ON" unCheckedChildren="OFF" />
+            <Switch loading size="small" />
+          </Flex>
+        ),
+
+        Modal: (
+          <>
+            <Button size="small" type="primary" onClick={() => setModalOpen(true)}>Open Modal</Button>
+            <Modal title="Confirmation" open={modalOpen}
+              onOk={() => setModalOpen(false)} onCancel={() => setModalOpen(false)}
+              width={340} okButtonProps={{ size:'small' }} cancelButtonProps={{ size:'small' }}>
+              <Text style={{ fontSize:13 }}>Proceed with this action?</Text>
+            </Modal>
+          </>
+        ),
+
+        Popover: (
+          <Popover title="Popover Title" trigger="click"
+            content={<div style={{ fontSize:12, maxWidth:180 }}><p>Rich content here.</p><p>Supports <Text strong>markup</Text>.</p></div>}>
+            <Button size="small">Click for Popover</Button>
+          </Popover>
+        ),
+
+        Tabs: (
+          <Tabs size="small" defaultActiveKey="1" style={{ width:'100%' }}
+            items={[
+              { key:'1', label:'Overview',  children:<Text style={{ fontSize:11 }}>Overview content</Text> },
+              { key:'2', label:'Details',   children:<Text style={{ fontSize:11 }}>Details content</Text>  },
+              { key:'3', label:'Config',    children:<Text style={{ fontSize:11 }}>Config content</Text>   },
+            ]} />
+        ),
+
+        Dropdown: (
+          <Flex gap={8}>
+            <Dropdown menu={{ items:[
+              { key:'1', label:'Edit' }, { key:'2', label:'Duplicate' },
+              { type:'divider' }, { key:'3', label:'Delete', danger:true },
+            ]}}><Button size="small">Actions ▾</Button></Dropdown>
+            <Dropdown menu={{ items:[
+              { key:'a', label:'Export CSV' }, { key:'b', label:'Export JSON' },
+            ]}}><Button size="small">Export ▾</Button></Dropdown>
+          </Flex>
+        ),
+
+        List: (
+          <List size="small" style={{ width:'100%' }}
+            dataSource={['Alpha module','Beta module','Gamma module']}
+            renderItem={(item,i) => (
+              <List.Item style={{ fontSize:12, padding:'4px 0' }}>
+                <Text type="secondary" style={{ fontFamily:'monospace', fontSize:10, marginRight:8 }}>{String(i+1).padStart(2,'0')}</Text>
+                {item}
+              </List.Item>
+            )} />
+        ),
+
+        Tag: (
+          <Flex gap={5} wrap="wrap" justify="center">
+            <Tag color="blue">processing</Tag><Tag color="green">success</Tag>
+            <Tag color="red">error</Tag><Tag color="orange">warning</Tag>
+            <Tag color="purple">custom</Tag><Tag color="cyan">info</Tag>
+          </Flex>
+        ),
+
+        Alert: (
+          <Flex vertical gap={6} style={{ width:'100%' }}>
+            <Alert message="Success"     type="success" showIcon style={{ padding:'4px 10px' }} />
+            <Alert message="Information" type="info"    showIcon style={{ padding:'4px 10px' }} />
+            <Alert message="Warning"     type="warning" showIcon style={{ padding:'4px 10px' }} />
+          </Flex>
+        ),
+
+        Empty: <Empty description={<Text style={{ fontSize:12 }}>No data available</Text>} imageStyle={{ height:44 }} />,
+
+        InputNumber: (
+          <Flex vertical gap={8} style={{ width:'100%' }}>
+            <InputNumber min={0} max={100} defaultValue={42} size="small" style={{ width:'100%' }} addonBefore="Qty" />
+            <InputNumber defaultValue={9.99} size="small" style={{ width:'100%' }} prefix="$" precision={2} />
+          </Flex>
+        ),
+
+        Progress: (
+          <Flex vertical gap={8} style={{ width:'100%' }}>
+            <Progress percent={68} size="small" />
+            <Progress percent={42} size="small" status="active" />
+            <Flex gap={12} justify="center">
+              <Progress type="circle" percent={75} size={52} />
+              <Progress type="circle" percent={55} size={52} status="exception" />
+            </Flex>
+          </Flex>
+        ),
+
+        Upload: (
+          <Flex vertical gap={8} align="center">
+            <Upload><Button size="small">↑ Select File</Button></Upload>
+            <Upload.Dragger style={{ width:200, padding:'6px 0' }} showUploadList={false}>
+              <Text style={{ fontSize:11 }} type="secondary">Drop files here</Text>
+            </Upload.Dragger>
+          </Flex>
+        ),
+
+        Skeleton: <Skeleton active avatar paragraph={{ rows:2 }} style={{ width:'100%' }} />,
+
+        Avatar: (
+          <Flex gap={10} align="center" wrap="wrap" justify="center">
+            <Avatar style={{ backgroundColor:'#f87171' }}>U</Avatar>
+            <Avatar style={{ backgroundColor:'#60a5fa' }}>AI</Avatar>
+            <Avatar src="https://picsum.photos/seed/u1/40/40" />
+            <Avatar.Group max={{ count:2 }}>
+              <Avatar style={{ backgroundColor:'#4ade80' }}>A</Avatar>
+              <Avatar style={{ backgroundColor:'#a78bfa' }}>B</Avatar>
+              <Avatar style={{ backgroundColor:'#fb923c' }}>C</Avatar>
+            </Avatar.Group>
+          </Flex>
+        ),
+
+        Steps: (
+          <Steps size="small" current={1} style={{ width:'100%' }}
+            items={[
+              { title:'Done',        description:'Step 1' },
+              { title:'In Progress', description:'Step 2' },
+              { title:'Pending',     description:'Step 3' },
+            ]} />
+        ),
+
+        Slider: (
+          <div style={{ width:'100%', padding:'4px 8px' }}>
+            <Slider defaultValue={40} />
+            <Slider range defaultValue={[20,70]} marks={{ 0:'0', 50:'50', 100:'100' }} />
+          </div>
+        ),
+
+        ColorPicker: (
+          <Flex gap={12} align="center" justify="center">
+            <ColorPicker defaultValue="#3b82f6" size="small" />
+            <ColorPicker defaultValue="#8b5cf6" size="small" />
+            <ColorPicker defaultValue="#ef4444" size="small" />
+            <ColorPicker defaultValue="#10b981" size="small" />
+            <Text style={{ fontSize:11 }} type="secondary">Pick a colour</Text>
+          </Flex>
+        ),
+
+        DatePicker: (
+          <Flex vertical gap={8} style={{ width:'100%' }}>
+            <DatePicker size="small" style={{ width:'100%' }} placeholder="Select date" />
+            <DatePicker.RangePicker size="small" style={{ width:'100%' }} />
+          </Flex>
+        ),
+
+        Segmented: (
+          <Flex vertical gap={8} align="center">
+            <Segmented options={['Day','Week','Month','Year']} size="small" />
+            <Segmented options={['Grid','List','Table']} size="small" />
+          </Flex>
+        ),
+
+        TimePicker: (
+          <Flex vertical gap={8} style={{ width:'100%' }}>
+            <TimePicker size="small" style={{ width:'100%' }} />
+            <TimePicker.RangePicker size="small" style={{ width:'100%' }} />
+          </Flex>
+        ),
+
+        Popconfirm: (
+          <Flex gap={10}>
+            <Popconfirm title="Delete?" description="Cannot be undone."
+              okText="Delete" cancelText="Cancel"
+              okButtonProps={{ danger:true, size:'small' }} cancelButtonProps={{ size:'small' }}>
+              <Button danger size="small">Delete</Button>
+            </Popconfirm>
+            <Popconfirm title="Archive?" okText="Archive" cancelText="Cancel"
+              okButtonProps={{ size:'small' }} cancelButtonProps={{ size:'small' }}>
+              <Button size="small">Archive</Button>
+            </Popconfirm>
+          </Flex>
+        ),
+
+        Collapse: (
+          <Collapse size="small" defaultActiveKey={['1']} style={{ width:'100%' }}
+            items={[
+              { key:'1', label:'Section Alpha', children:<Text style={{ fontSize:12 }}>Expanded content.</Text> },
+              { key:'2', label:'Section Beta',  children:<Text style={{ fontSize:12 }}>Another section.</Text> },
+            ]} />
+        ),
+
+        Result: (
+          <Result status="success" title="Operation Complete" subTitle="Changes saved."
+            style={{ padding:'8px 16px' }}
+            extra={[
+              <Button type="primary" key="ok" size="small">Continue</Button>,
+              <Button key="back" size="small">Go Back</Button>,
+            ]} />
+        ),
+
+        Pagination: <Pagination defaultCurrent={3} total={120} pageSize={10} size="small" showQuickJumper />,
+
+        Carousel: (
+          <Carousel autoplay style={{ width:'100%' }}>
+            {['Slide 01','Slide 02','Slide 03'].map((s,i) => {
+              const bgs = ['#eff6ff','#f0fdf4','#faf5ff'];
+              const cs  = ['#3b82f6','#22c55e','#a855f7'];
+              return (
+                <div key={s}>
+                  <div style={{ height:80, background:bgs[i], border:`1px solid ${cs[i]}33`,
+                    borderRadius:6, display:'flex', alignItems:'center', justifyContent:'center',
+                    fontSize:13, color:cs[i], fontWeight:600 }}>{s}</div>
+                </div>
+              );
+            })}
+          </Carousel>
+        ),
+
+        Calendar: (
+          <div style={{ width:'100%', maxHeight:160, overflow:'hidden',
+            transform:'scale(0.68)', transformOrigin:'top center' }}>
+            <Calendar fullscreen={false} />
+          </div>
+        ),
+
+        Drawer: (
+          <>
+            <Button size="small" type="primary" onClick={() => setDrawerOpen(true)}>Open Drawer →</Button>
+            <Drawer title="Side Panel" placement="right" width={280}
+              onClose={() => setDrawerOpen(false)} open={drawerOpen}>
+              <Text style={{ fontSize:13 }}>Drawer panels are used for secondary actions and detail views.</Text>
+              <Divider />
+              <Button block size="small">Primary Action</Button>
+            </Drawer>
+          </>
+        ),
+
+        Badge: (
+          <Flex gap={16} align="center" wrap="wrap" justify="center">
+            <Badge count={5}><Avatar shape="square" size="large">A</Avatar></Badge>
+            <Badge count={99} overflowCount={10}><Avatar shape="square" size="large">B</Avatar></Badge>
+            <Badge dot><Avatar shape="square" size="large">C</Avatar></Badge>
+            <Flex vertical gap={4} align="flex-start">
+              <Badge status="success"    text="Success"    />
+              <Badge status="error"      text="Error"      />
+              <Badge status="processing" text="Processing" />
+            </Flex>
+          </Flex>
+        ),
+
+        Statistic: (
+          <Flex gap={16} wrap="wrap" justify="center">
+            <Statistic title="Active Users"     value={11280} />
+            <Statistic title="Balance" value={9.3} precision={2} prefix="$" />
+            <Statistic title="Score"   value={93}  suffix="/ 100"
+              valueStyle={{ color:'#22c55e' }} />
+          </Flex>
+        ),
+      };
+
+      return map[name] || <Text type="secondary" style={{ fontSize:12 }}>— demo unavailable —</Text>;
+    }
+
+    /* ── Card ─────────────────────────────────────────── */
+    function CompCard({ comp, idx }) {
+      const catCls = CAT_CLASS[comp.category] || '';
+      const rendersLabel = comp.importOnly
+        ? 'import only'
+        : `${comp.renders.toLocaleString()} renders`;
+
+      return (
+        <div className={`comp-card${comp.importOnly ? ' import-only' : ''}`}
+          style={{ animationDelay:`${Math.min(idx*20, 300)}ms` }}>
+
+          <div className="card-top">
+            <span className="card-name">{comp.name}</span>
+            <div className="card-arrow">→</div>
+          </div>
+
+          <div className="card-preview">
+            <Demo name={comp.name} />
+          </div>
+
+          <div className="card-foot">
+            <span className="card-renders">{rendersLabel}</span>
+            <span className={`card-cat ${catCls}`}>{comp.category}</span>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── App ──────────────────────────────────────────── */
+    function App() {
+      const [cat,    setCat]    = React.useState('All');
+      const [search, setSearch] = React.useState('');
+
+      const counts = {};
+      COMPONENTS.forEach(c => { counts[c.category] = (counts[c.category]||0)+1; });
+
+      const visible = COMPONENTS.filter(c => {
+        const byC = cat === 'All' || c.category === cat;
+        const byS = c.name.toLowerCase().includes(search.toLowerCase());
+        return byC && byS;
+      });
+
+      return (
+        <div>
+          {/* Top bar */}
+          <header className="topbar">
+            <div className="topbar-logo">
+              <div className="topbar-logo-icon">M</div>
+              Mandalore
+            </div>
+            <span className="topbar-version">antd v5</span>
+            <nav className="topbar-nav">
+              <a className="topbar-nav-item active" href="#">⊞ Components</a>
+              <a className="topbar-nav-item" href="#">
+                ⬚ Templates
+                <span className="topbar-nav-badge">soon</span>
+              </a>
+              <a className="topbar-nav-item" href="#">◑ Theme</a>
+            </nav>
+          </header>
+
+          <div className="shell">
+            {/* Sidebar */}
+            <aside className="sidebar">
+              <div className="sidebar-section">
+                <div className="sidebar-heading">Components</div>
+                {COMPONENTS.map(c => (
+                  <button key={c.name} className={`sidebar-item${cat !== 'All' && c.category !== cat && !c.name.toLowerCase().includes(search.toLowerCase()) ? '' : ''}`}
+                    onClick={() => {
+                      setSearch('');
+                      setCat('All');
+                      setTimeout(() => {
+                        document.getElementById(`card-${c.name}`)?.scrollIntoView({ behavior:'smooth', block:'center' });
+                      }, 50);
+                    }}>
+                    {c.name}
+                    {c.importOnly
+                      ? <span className="sidebar-item-badge">–</span>
+                      : <span className="sidebar-item-badge">{c.renders >= 1000 ? (c.renders/1000).toFixed(1)+'k' : c.renders}</span>
+                    }
+                  </button>
+                ))}
+              </div>
+              <div className="sidebar-divider" />
+              <div className="sidebar-section">
+                <div style={{ fontSize:12, color:'#9ca3af', padding:'4px 8px' }}>
+                  Didn't find it? <a href="#" style={{ color:'inherit', textDecoration:'underline' }}>Ask us for it</a>
+                </div>
+              </div>
+            </aside>
+
+            {/* Main */}
+            <main className="main">
+              {/* Hero */}
+              <div className="hero">
+                <div className="hero-title">Ant Design Components</div>
+                <div className="hero-sub">
+                  The full collection of Ant Design components used across the Mandalore codebase,
+                  with live previews and render frequency data.
+                </div>
+                <div className="hero-stats">
+                  {[
+                    { val:'5,857+',    lbl:'Total Renders'     },
+                    { val:'47',        lbl:'Components'        },
+                    { val:'45',        lbl:'Rendered in JSX'   },
+                    { val:'2',         lbl:'Import Only'       },
+                    { val:'100+',      lbl:'Files Scanned'     },
+                  ].map(s => (
+                    <div className="hero-stat" key={s.lbl}>
+                      <span className="hero-stat-val">{s.val}</span>
+                      <span className="hero-stat-lbl">{s.lbl}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Filter bar */}
+              <div className="filter-bar">
+                {ALL_CATS.map(c => {
+                  const n = c === 'All' ? COMPONENTS.length : (counts[c]||0);
+                  return (
+                    <button key={c} className={`f-btn${cat===c?' active':''}`}
+                      onClick={() => { setCat(c); setSearch(''); }}>
+                      {c}<span className="f-cnt">({n})</span>
+                    </button>
+                  );
+                })}
+                <div className="search-wrap">
+                  <span className="search-icon">⌕</span>
+                  <input className="search-inp" placeholder="Search components…"
+                    value={search} onChange={e => { setSearch(e.target.value); setCat('All'); }} />
+                </div>
+              </div>
+
+              {/* Grid */}
+              <div className="grid-area">
+                <div className="comp-grid">
+                  {visible.length === 0 ? (
+                    <div className="no-res">No components match "<em>{search}</em>"</div>
+                  ) : visible.map((c,i) => (
+                    <div key={c.name} id={`card-${c.name}`}>
+                      <CompCard comp={c} idx={i} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
